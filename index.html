@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema IMC - Versión Estática</title>
+    <style>
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff9800, #ffc107);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        /* Secciones */
+        .hidden {
+            display: none !important;
+        }
+        
+        #formSection, #modifySection {
+            padding: 40px;
+        }
+        
+        #tableSection {
+            padding: 30px;
+        }
+        
+        /* Encabezados */
+        h1 {
+            color: #ff6600;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #ffc107;
+        }
+        
+        /* Formularios */
+        .form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .form_label {
+            display: block;
+            margin: 15px 0 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .form_input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+        
+        .form_input:focus {
+            outline: none;
+            border-color: #ff9800;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.1);
+        }
+        
+        /* Botones generales */
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+        
+        button[type="submit"] {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+            width: 48%;
+        }
+        
+        button[type="button"] {
+            background: linear-gradient(to right, #2196F3, #0b7dda);
+            color: white;
+            width: 48%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button[type="submit"]:hover {
+            background: linear-gradient(to right, #45a049, #4CAF50);
+        }
+        
+        button[type="button"]:hover {
+            background: linear-gradient(to right, #0b7dda, #2196F3);
+        }
+        
+        /* Botones de acción en tabla */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons button {
+            background: linear-gradient(to right, #ff9800, #ff6600);
+            color: white;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .action-buttons button:hover {
+            background: linear-gradient(to right, #ff6600, #ff9800);
+        }
+        
+        /* Botones de acciones en filas */
+        .btn-modify, .btn-delete {
+            padding: 8px 16px;
+            font-size: 14px;
+            width: 100px;
+            margin: 5px 0;
+        }
+        
+        .btn-modify {
+            background: linear-gradient(to right, #ffc107, #ff9800);
+            color: white;
+        }
+        
+        .btn-delete {
+            background: linear-gradient(to right, #f44336, #d32f2f);
+            color: white;
+        }
+        
+        .btn-modify:hover {
+            background: linear-gradient(to right, #ff9800, #ffc107);
+        }
+        
+        .btn-delete:hover {
+            background: linear-gradient(to right, #d32f2f, #f44336);
+        }
+        
+        /* Tabla */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        th {
+            background: linear-gradient(to right, #ff9800, #ff6600);
+            color: white;
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #fff9e6;
+        }
+        
+        tr:hover {
+            background-color: #ffecb3;
+        }
+        
+        /* Colores para IMC */
+        .imc-low {
+            color: #2196F3;
+            font-weight: 600;
+        }
+        
+        .imc-normal {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+        
+        .imc-overweight {
+            color: #FF9800;
+            font-weight: 600;
+        }
+        
+        .imc-obesity {
+            color: #F44336;
+            font-weight: 600;
+        }
+        
+        /* Mensajes */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+            animation: slideIn 0.5s ease;
+        }
+        
+        .alert-success {
+            background: linear-gradient(to right, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: linear-gradient(to right, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        
+        .btn-back {
+            background: linear-gradient(to right, #ff9800, #ff6600);
+            color: white;
+            padding: 12px 40px;
+            font-size: 16px;
+            width: auto;
+            min-width: 250px;
+        }
+        
+        .btn-back:hover {
+            background: linear-gradient(to right, #ff6600, #ff9800);
+        }
+        
+        /* Contenedor de acciones en tabla */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            #formSection, #modifySection, #tableSection {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            button {
+                width: 100% !important;
+                margin: 5px 0;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons button {
+                min-width: 100%;
+            }
+            
+            .form_input {
+                padding: 12px;
+            }
+            
+            th, td {
+                padding: 12px 10px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Animaciones */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Badge para datos vacíos */
+        .empty-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 18px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin: 20px;
+        }
+        
+        /* Logo/Header decorativo */
+        .header-decor {
+            background: linear-gradient(to right, #ff9800, #ffc107);
+            padding: 20px;
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-decor">
+        🏥 Sistema de Control de IMC
+    </div>
+    
+    <div class="container fade-in">
+        <!-- Formulario principal -->
+        <div id="formSection">
+            <form id="imcForm" class="form">
+                <h1>📝 Registrar Nueva Persona</h1>
+                <label class="form_label">🔢 ID (Identificador único)</label>
+                <input class="form_input" type="text" id="id" name="id" required placeholder="Ej: 001, P01">
+                
+                <label class="form_label">👤 Nombre Completo</label>
+                <input class="form_input" type="text" id="nombre" name="nombre" required placeholder="Ej: Juan Pérez">
+                
+                <label class="form_label">⚖️ Peso (kilogramos)</label>
+                <input class="form_input" type="number" step="0.01" min="20" max="300" id="peso" name="peso" required placeholder="Ej: 70.5">
+                
+                <label class="form_label">📏 Altura (metros)</label>
+                <input class="form_input" type="number" step="0.01" min="0.5" max="2.5" id="altura" name="altura" required placeholder="Ej: 1.75">
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit">💾 GUARDAR DATOS</button>
+                    <button type="button" id="showDataBtn">📊 VER REGISTROS</button>
+                </div>
+            </form>
+            <div id="message" class="alert hidden"></div>
+        </div>
+
+        <!-- Tabla para mostrar datos -->
+        <div id="tableSection" class="hidden">
+            <h1>📋 Registros de Personas</h1>
+            
+            <div class="action-buttons">
+                <button onclick="showForm()">➕ Agregar Nueva Persona</button>
+                <button onclick="exportToJSON()">📤 Exportar a JSON</button>
+                <button onclick="importFromJSON()">📥 Importar desde JSON</button>
+            </div>
+            
+            <div class="table-container">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Peso (kg)</th>
+                            <th>Altura (m)</th>
+                            <th>IMC</th>
+                            <th>Estado</th>
+                            <th>Consejo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Los datos se cargan aquí con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="footer">
+                <button class="btn-back" onclick="showForm()">🔙 Regresar al Formulario</button>
+            </div>
+        </div>
+
+        <!-- Formulario de modificación -->
+        <div id="modifySection" class="hidden">
+            <h1>✏️ Modificar Datos</h1>
+            <form id="modifyForm" class="form">
+                <input type="hidden" id="modifyId">
+                
+                <label class="form_label">Nombre:</label>
+                <input class="form_input" type="text" id="modifyNombre" required>
+                
+                <label class="form_label">Peso (kg):</label>
+                <input class="form_input" type="number" step="0.01" min="20" max="300" id="modifyPeso" required>
+                
+                <label class="form_label">Altura (m):</label>
+                <input class="form_input" type="number" step="0.01" min="0.5" max="2.5" id="modifyAltura" required>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit">💾 Guardar Cambios</button>
+                    <button type="button" onclick="showTable()">❌ Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Input oculto para importar JSON -->
+    <input type="file" id="jsonFileInput" accept=".json" style="display: none;">
+
+    <script>
+        // Almacenamiento en localStorage del navegador
+        const STORAGE_KEY = 'imc_data_static';
+        
+        // Cargar datos al iniciar
+        let personas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        
+        // Mostrar formulario principal
+        function showForm() {
+            document.getElementById('formSection').classList.remove('hidden');
+            document.getElementById('tableSection').classList.add('hidden');
+            document.getElementById('modifySection').classList.add('hidden');
+            document.getElementById('imcForm').reset();
+            showMessage('', 'success'); // Limpiar mensajes
+        }
+        
+        // Mostrar tabla de datos
+        function showTable() {
+            document.getElementById('formSection').classList.add('hidden');
+            document.getElementById('tableSection').classList.remove('hidden');
+            document.getElementById('modifySection').classList.add('hidden');
+            loadTableData();
+        }
+        
+        // Calcular IMC y determinar estado
+        function calcularIMC(peso, altura) {
+            if (altura <= 0) return 0;
+            return peso / (altura * altura);
+        }
+        
+        function determinarEstado(imc) {
+            if (imc === 0) {
+                return {
+                    estado: "Datos inválidos",
+                    consejo: "Verifica los datos de altura",
+                    clase: ""
+                };
+            } else if (imc < 18.5) {
+                return {
+                    estado: "Bajo peso",
+                    consejo: "Debes aumentar de peso. Consulta a un nutricionista.",
+                    clase: "imc-low"
+                };
+            } else if (imc >= 18.5 && imc < 25) {
+                return {
+                    estado: "Peso normal",
+                    consejo: "¡Excelente! Mantén tus hábitos saludables.",
+                    clase: "imc-normal"
+                };
+            } else if (imc >= 25 && imc < 30) {
+                return {
+                    estado: "Sobrepeso",
+                    consejo: "Necesitas hacer ejercicio y mejorar tu alimentación.",
+                    clase: "imc-overweight"
+                };
+            } else {
+                return {
+                    estado: "Obesidad",
+                    consejo: "Consulta a un médico y nutricionista urgentemente.",
+                    clase: "imc-obesity"
+                };
+            }
+        }
+        
+        // Guardar nueva persona
+        document.getElementById('imcForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('id').value.trim();
+            const nombre = document.getElementById('nombre').value.trim();
+            const peso = parseFloat(document.getElementById('peso').value);
+            const altura = parseFloat(document.getElementById('altura').value);
+            
+            // Validaciones
+            if (!id || !nombre) {
+                showMessage('Error: ID y Nombre son obligatorios', 'error');
+                return;
+            }
+            
+            if (isNaN(peso) || peso < 20 || peso > 300) {
+                showMessage('Error: Peso debe estar entre 20 y 300 kg', 'error');
+                return;
+            }
+            
+            if (isNaN(altura) || altura < 0.5 || altura > 2.5) {
+                showMessage('Error: Altura debe estar entre 0.5 y 2.5 metros', 'error');
+                return;
+            }
+            
+            // Verificar si el ID ya existe
+            if (personas.some(p => p.id === id)) {
+                showMessage('Error: El ID ya existe. Use otro ID.', 'error');
+                return;
+            }
+            
+            const nuevaPersona = { id, nombre, peso, altura };
+            personas.push(nuevaPersona);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(personas));
+            
+            showMessage('✅ Datos guardados correctamente!', 'success');
+            document.getElementById('imcForm').reset();
+            
+            // Mostrar tabla después de guardar
+            setTimeout(() => showTable(), 1500);
+        });
+        
+        // Cargar datos en la tabla
+        function loadTableData() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            if (personas.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-data">
+                            📭 No hay datos registrados. <br>
+                            <button onclick="showForm()" style="margin-top: 15px; background: #ff9800; color: white;">
+                                Agrega la primera persona
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            personas.forEach(persona => {
+                const imc = calcularIMC(persona.peso, persona.altura);
+                const estadoInfo = determinarEstado(imc);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${persona.id}</strong></td>
+                    <td>${persona.nombre}</td>
+                    <td>${persona.peso.toFixed(2)} kg</td>
+                    <td>${persona.altura.toFixed(2)} m</td>
+                    <td class="${estadoInfo.clase}">${imc.toFixed(2)}</td>
+                    <td class="${estadoInfo.clase}"><strong>${estadoInfo.estado}</strong></td>
+                    <td>${estadoInfo.consejo}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-modify" onclick="modifyPerson('${persona.id}')">✏️ Modificar</button>
+                            <button class="btn-delete" onclick="deletePerson('${persona.id}')">🗑️ Eliminar</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Modificar persona
+        function modifyPerson(id) {
+            const persona = personas.find(p => p.id === id);
+            if (!persona) return;
+            
+            document.getElementById('modifyId').value = persona.id;
+            document.getElementById('modifyNombre').value = persona.nombre;
+            document.getElementById('modifyPeso').value = persona.peso;
+            document.getElementById('modifyAltura').value = persona.altura;
+            
+            document.getElementById('formSection').classList.add('hidden');
+            document.getElementById('tableSection').classList.add('hidden');
+            document.getElementById('modifySection').classList.remove('hidden');
+        }
+        
+        // Guardar modificación
+        document.getElementById('modifyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('modifyId').value;
+            const nombre = document.getElementById('modifyNombre').value.trim();
+            const peso = parseFloat(document.getElementById('modifyPeso').value);
+            const altura = parseFloat(document.getElementById('modifyAltura').value);
+            
+            // Validaciones
+            if (!nombre) {
+                showMessage('Error: Nombre es obligatorio', 'error');
+                return;
+            }
+            
+            if (isNaN(peso) || peso < 20 || peso > 300) {
+                showMessage('Error: Peso debe estar entre 20 y 300 kg', 'error');
+                return;
+            }
+            
+            if (isNaN(altura) || altura < 0.5 || altura > 2.5) {
+                showMessage('Error: Altura debe estar entre 0.5 y 2.5 metros', 'error');
+                return;
+            }
+            
+            const index = personas.findIndex(p => p.id === id);
+            if (index !== -1) {
+                personas[index] = { id, nombre, peso, altura };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(personas));
+                showTable();
+                showMessage('✅ Datos modificados correctamente!', 'success');
+            }
+        });
+        
+        // Eliminar persona
+        function deletePerson(id) {
+            const persona = personas.find(p => p.id === id);
+            if (!persona) return;
+            
+            if (confirm(`¿Seguro que deseas eliminar a "${persona.nombre}" (ID: ${persona.id})?`)) {
+                personas = personas.filter(p => p.id !== id);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(personas));
+                loadTableData();
+                showMessage('✅ Persona eliminada correctamente!', 'success');
+            }
+        }
+        
+        // Exportar a JSON
+        function exportToJSON() {
+            if (personas.length === 0) {
+                showMessage('No hay datos para exportar', 'error');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(personas, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `imc_datos_${new Date().toISOString().slice(0,10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showMessage('✅ Datos exportados a JSON correctamente!', 'success');
+        }
+        
+        // Importar desde JSON
+        function importFromJSON() {
+            document.getElementById('jsonFileInput').click();
+        }
+        
+        document.getElementById('jsonFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const importedData = JSON.parse(event.target.result);
+                    
+                    // Validar estructura
+                    if (!Array.isArray(importedData)) {
+                        throw new Error('El archivo debe contener un array de datos');
+                    }
+                    
+                    // Validar cada elemento
+                    importedData.forEach(item => {
+                        if (!item.id || !item.nombre || !item.peso || !item.altura) {
+                            throw new Error('Formato incorrecto: cada registro debe tener id, nombre, peso y altura');
+                        }
+                    });
+                    
+                    let nuevos = 0;
+                    let duplicados = 0;
+                    
+                    // Combinar datos (evitar duplicados por ID)
+                    importedData.forEach(item => {
+                        if (!personas.some(p => p.id === item.id)) {
+                            personas.push(item);
+                            nuevos++;
+                        } else {
+                            duplicados++;
+                        }
+                    });
+                    
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(personas));
+                    loadTableData();
+                    
+                    let mensaje = `✅ Datos importados: ${nuevos} nuevos registros`;
+                    if (duplicados > 0) {
+                        mensaje += `, ${duplicados} duplicados ignorados`;
+                    }
+                    showMessage(mensaje, 'success');
+                    
+                    // Resetear input
+                    document.getElementById('jsonFileInput').value = '';
+                } catch (error) {
+                    showMessage('❌ Error al importar: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        });
+        
+        // Mostrar mensajes
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `alert alert-${type}`;
+            messageDiv.classList.remove('hidden');
+            
+            if (text) {
+                setTimeout(() => {
+                    messageDiv.classList.add('hidden');
+                }, 4000);
+            }
+        }
+        
+        // Event Listeners
+        document.getElementById('showDataBtn').addEventListener('click', showTable);
+        
+        // Inicializar la aplicación
+        function init() {
+            // Mostrar estadísticas iniciales
+            console.log('Sistema IMC estático cargado');
+            console.log(`Registros en localStorage: ${personas.length}`);
+            
+            // Mostrar formulario por defecto
+            showForm();
+        }
+        
+        // Inicializar cuando se carga la página
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
